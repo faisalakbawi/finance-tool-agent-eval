@@ -1,0 +1,44 @@
+{"id": "t01", "category": "calc", "question": "What is 15% of 2,340?", "gold": 351, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t02", "category": "calc", "question": "I invest 1000 at 5% annual compound interest for 3 years. What is the final amount?", "gold": 1157.6250000000002, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t03", "category": "calc", "question": "What is the average of 12, 18 and 30?", "gold": 20, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t04", "category": "calc", "question": "What is 7 times 13?", "gold": 91, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t05", "category": "calc", "question": "What is 2 to the power of 10?", "gold": 1024, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t06", "category": "calc", "question": "What is 18% of 250?", "gold": 45, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t07", "category": "calc", "question": "A yearly cost of 1500 is split evenly over 12 months. What is the monthly cost?", "gold": 125, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t08", "category": "calc", "question": "A price went from 30 to 45. By what percent did it increase?", "gold": 50, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t09", "category": "calc", "question": "What is 7.5% of 250?", "gold": 18.75, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t10", "category": "calc", "question": "What is the square root of 1764?", "gold": 42, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t11", "category": "convert", "question": "Convert 250 USD to EUR.", "gold": 230.0, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t12", "category": "convert", "question": "Convert 1,000 SAR to USD.", "gold": 266.67, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t13", "category": "convert", "question": "Convert 100 GBP to EUR.", "gold": 116.46, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t14", "category": "convert", "question": "Convert 500 AED to SAR.", "gold": 510.55, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t15", "category": "convert", "question": "Convert 1,000,000 IQD to USD.", "gold": 763.36, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t16", "category": "convert", "question": "Convert 200 EUR to JPY.", "gold": 32608.7, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t17", "category": "convert", "question": "Convert 50 USD to EGP.", "gold": 2425.0, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t18", "category": "convert", "question": "Convert 300 USD to AED.", "gold": 1101.75, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t19", "category": "date", "question": "How many days are there from 2026-01-15 to 2026-03-01?", "gold": 45, "kind": "num", "expected_tools": ["date_diff"]}
+{"id": "t20", "category": "date", "question": "What day of the week is 2026-12-25?", "gold": "Friday", "kind": "str", "expected_tools": ["weekday"]}
+{"id": "t21", "category": "date", "question": "What date is 30 days after 2026-02-20?", "gold": "2026-03-22", "kind": "str", "expected_tools": ["add_days"]}
+{"id": "t22", "category": "date", "question": "How many days from 2025-12-31 to 2026-06-30?", "gold": 181, "kind": "num", "expected_tools": ["date_diff"]}
+{"id": "t23", "category": "date", "question": "What day of the week is 2026-07-04?", "gold": "Saturday", "kind": "str", "expected_tools": ["weekday"]}
+{"id": "t24", "category": "date", "question": "How many days from 2026-12-03 to 2027-01-01?", "gold": 29, "kind": "num", "expected_tools": ["date_diff"]}
+{"id": "t25", "category": "search", "question": "In which year did the Central Bank of Chile get established?", "gold": "1925", "kind": "str", "expected_tools": ["search"]}
+{"id": "t26", "category": "search", "question": "In what year was the Central Bank of the Dominican Republic established by law?", "gold": "1947", "kind": "str", "expected_tools": ["search"]}
+{"id": "t27", "category": "search", "question": "On what date was the Central Bank of Bahrain established?", "gold": "6 September 2006", "kind": "str", "expected_tools": ["search"]}
+{"id": "t28", "category": "search", "question": "When did the Central Bank of Aruba start its operations?", "gold": "1986", "kind": "str", "expected_tools": ["search"]}
+{"id": "t29", "category": "search", "question": "Where was Michael J. Saylor born?", "gold": "Lincoln", "kind": "str", "expected_tools": ["search"]}
+{"id": "t30", "category": "search", "question": "What was the peak monthly inflation estimate for Zimbabwe's hyperinflation?", "gold": "79.6 billion", "kind": "str", "expected_tools": ["search"]}
+{"id": "t31", "category": "search", "question": "When did the Central Bank of Nigeria commence operations?", "gold": "1 July 1959", "kind": "str", "expected_tools": ["search"]}
+{"id": "t32", "category": "search", "question": "On what date was the Currency Board that preceded the central bank of the UAE established?", "gold": "19 May 1973", "kind": "str", "expected_tools": ["search"]}
+{"id": "t33", "category": "multi", "question": "How many years passed between the Central Bank of Chile's establishment and the Central Bank of Nigeria's 1958 Act?", "gold": 33, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "t34", "category": "multi", "question": "The Bahamas had a currency board from 1919 and its central bank was established in 1974. How many years apart is that?", "gold": 55, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t35", "category": "multi", "question": "How many years between the Central Bank of Aruba starting operations and the Central Bank of Bahrain being established?", "gold": 20, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "t36", "category": "multi", "question": "How old was Michael J. Saylor when he stopped being CEO of MicroStrategy in 2022? Use his birth year from the text.", "gold": 57, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "t37", "category": "multi", "question": "For how many years was Michael J. Saylor CEO of MicroStrategy, from 1989 to 2022?", "gold": 33, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t38", "category": "multi", "question": "How many years after the Central Bank of Chile was established was the Central Bank of the Dominican Republic established?", "gold": 22, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "t39", "category": "multi", "question": "Convert 250 USD to EUR, then add 20 EUR.", "gold": 250.0, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "t40", "category": "multi", "question": "Convert 100 USD to SAR and then to AED.", "gold": 367.25, "kind": "num", "expected_tools": ["convert"]}
+{"id": "t41", "category": "multi", "question": "What is 20% of the EUR value of 500 USD?", "gold": 92.0, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "t42", "category": "multi", "question": "What day of the week is 100 days after 2026-01-01?", "gold": "Saturday", "kind": "str", "expected_tools": ["add_days", "weekday"]}
+{"id": "t43", "category": "multi", "question": "How many days from 2026-12-03 to the date 45 days later, minus 5?", "gold": 40, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "t44", "category": "multi", "question": "How many years between the UAE currency board (1973) and the start of Oman's central bank operations on 1 April 1975? Answer in years rounded to nearest whole number.", "gold": 2, "kind": "num", "expected_tools": ["calculator"]}

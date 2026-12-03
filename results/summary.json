@@ -1,0 +1,66 @@
+{
+ "rule": {
+  "n": 44,
+  "accuracy": 0.477,
+  "by_category": {
+   "calc": "7/10",
+   "convert": "8/8",
+   "date": "6/6",
+   "multi": "0/12",
+   "search": "0/8"
+  },
+  "expected_tools_used": 0.682,
+  "tasks_with_invalid_json": 0,
+  "avg_steps": 1.75,
+  "avg_seconds": 0.0,
+  "failures": {
+   "correct": 21,
+   "wrong_or_missing_tool": 14,
+   "wrong_answer_despite_tools": 9
+  }
+ },
+ "zeroshot": {
+  "n": 44,
+  "accuracy": 0.045,
+  "by_category": {
+   "calc": "1/10",
+   "convert": "1/8",
+   "date": "0/6",
+   "multi": "0/12",
+   "search": "0/8"
+  },
+  "expected_tools_used": 0.341,
+  "tasks_with_invalid_json": 44,
+  "avg_steps": 3.84,
+  "avg_seconds": 14.06,
+  "failures": {
+   "wrong_or_missing_tool": 11,
+   "invalid_json_loop": 24,
+   "correct": 2,
+   "tool_error": 1,
+   "wrong_answer_despite_tools": 6
+  }
+ },
+ "fewshot": {
+  "n": 44,
+  "accuracy": 0.409,
+  "by_category": {
+   "calc": "5/10",
+   "convert": "8/8",
+   "date": "3/6",
+   "multi": "0/12",
+   "search": "2/8"
+  },
+  "expected_tools_used": 0.591,
+  "tasks_with_invalid_json": 15,
+  "avg_steps": 2.91,
+  "avg_seconds": 9.51,
+  "failures": {
+   "correct": 18,
+   "wrong_or_missing_tool": 11,
+   "invalid_json_loop": 11,
+   "wrong_answer_despite_tools": 3,
+   "no_final_answer": 1
+  }
+ }
+}

@@ -1,0 +1,72 @@
+# finance-tool-agent-eval
+
+A small tool-using agent and an evaluation harness. The point is the measurement: how well does a **small local LLM (Qwen2.5-0.5B-Instruct, CPU)** follow a JSON tool-call protocol on 44 finance-flavoured tasks, and where does it fail?
+
+Built with AI assistance. Everything ran on a 2-core, 2 GB CPU machine with free tools only (no paid APIs).
+
+## Result in one paragraph
+
+A 0.5B model is a weak agent. Zero-shot it passes **2 of 44** tasks. With three worked examples in the prompt it passes **18 of 44 (41%)**, but only on the tool types that match the examples (currency conversion 8/8, calculator 5/10); it passes **0 of 12** multi-step tasks. A hand-written regex router reaches 21/44 (48%) without any model, and it also fails every multi-step task. These numbers are small-sample (44 tasks, one greedy run each), so treat them as a rough picture, not a benchmark.
+
+| Policy | Accuracy | calc | convert | date | search | multi-step | Used the expected tools | Tasks with a bad JSON turn | Avg s/task |
+|---|---|---|---|---|---|---|---|---|---|
+| Regex router (no LLM) | 21/44 = 0.477 | 7/10 | 8/8 | 6/6 | 0/8 | 0/12 | 0.68 | 0 | 0.00 |
+| Qwen2.5-0.5B zero-shot | 2/44 = 0.045 | 1/10 | 1/8 | 0/6 | 0/8 | 0/12 | 0.34 | 44 | 14.1 |
+| Qwen2.5-0.5B few-shot (3 examples) | 18/44 = 0.409 | 5/10 | 8/8 | 3/6 | 2/8 | 0/12 | 0.59 | 15 | 9.5 |
+
+Raw per-task traces: `results/*.jsonl`. Summary: `results/summary.json`.
+
+## How it works
+
+```
+question -> policy (LLM or rules) -> one JSON object per turn
+              {"tool": "...", "args": {...}}  ->  tool runs  ->  "Observation: ..." fed back
+              {"final": "..."}                ->  answer
+loop limit: 5 steps; invalid JSON is fed back as an error and counts as a step
+```
+
+Tools (`src/tools.py`): `calculator` (safe AST evaluator, no `eval`), `convert` (fixed demo exchange rates, not live rates), `search` (BM25 over 60 bundled Wikipedia passages), `date_diff`, `weekday`, `add_days`.
+
+Tasks (`data/tasks.jsonl`, built by `src/make_tasks.py`): 10 calculator, 8 currency, 6 date, 8 passage-search facts, 12 multi-step (search then calculate, convert then calculate, date chains). Gold answers are computed in Python or asserted to appear in the passage text.
+
+Scoring (`src/eval.py`): numeric answers match the last number in the answer within 0.5%. Text answers must contain the gold string and be at most 120 characters, so pasting a whole passage does not count. Each failed task gets one failure label.
+
+## Failure analysis (from the traces)
+
+| Failure | Zero-shot | Few-shot | Regex |
+|---|---|---|---|
+| Invalid-JSON loop (no usable answer) | 24 | 11 | 0 |
+| Wrong or missing tool | 11 | 11 | 14 |
+| Right tools, wrong answer | 6 | 3 | 9 |
+| Tool error | 1 | 0 | 0 |
+| No final answer | 0 | 1 | 0 |
+
+What actually goes wrong:
+- **Zero-shot, format**: the model explains in prose or writes Python code instead of the JSON object, then picks an unrelated tool. For "What is 15% of 2,340?" it wrote a Python snippet, then called `convert` (wrong tool) and answered 369.8 (the correct answer is 351).
+- **Few-shot, in-distribution only**: conversions and simple percentages work because the examples have the same argument shape. Dates and passage questions are hit and miss, and several multi-step tasks stall because the model stops after the first tool.
+- **Reading comprehension**: for "On what date was the UAE Currency Board established?" the search returned the right passage ("19 May 1973") and the model answered just "1973", so it is marked wrong.
+- **Regex router**: it cannot read passages (0/8) and cannot chain tools (0/12). It was written after looking at the task wording, so its score is an optimistic reference, not a fair no-LLM baseline.
+
+## Limits
+
+- 44 tasks, one greedy run per policy, no confidence intervals. A few tasks either way would change the ranking of close numbers.
+- The few-shot examples are the same kind of task as some eval tasks (convert, percentage, search); I did not build a held-out prompt-tuning split.
+- One small model only. I did not test larger models, constrained JSON decoding, or fine-tuning, which would likely help the format failures.
+- Exchange rates are fixed demo values; do not use this for real conversions.
+- The model runs in bf16 on CPU with greedy decoding.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python src/make_tasks.py                   # rebuild tasks
+python src/eval.py rule                    # no model needed
+python src/eval.py zeroshot 100            # LLM; resumable, 100 s time budget per call, re-run until all 44 are done
+python src/eval.py fewshot 100
+python src/eval.py report
+python -m pytest tests
+```
+
+## Licences and sources
+
+Code: MIT. Model: Qwen/Qwen2.5-0.5B-Instruct (Apache-2.0), downloaded from Hugging Face. Passages in `data/passages.jsonl` are English Wikipedia text (CC BY-SA 4.0), with titles and URLs kept for attribution.
