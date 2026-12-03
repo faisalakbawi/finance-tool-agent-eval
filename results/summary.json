@@ -62,5 +62,45 @@
    "wrong_answer_despite_tools": 3,
    "no_final_answer": 1
   }
+ },
+ "constrained": {
+  "n": 44,
+  "accuracy": 0.0,
+  "by_category": {
+   "calc": "0/10",
+   "convert": "0/8",
+   "date": "0/6",
+   "multi": "0/12",
+   "search": "0/8"
+  },
+  "expected_tools_used": 0.455,
+  "tasks_with_invalid_json": 0,
+  "avg_steps": 5.0,
+  "avg_seconds": 20.45,
+  "failures": {
+   "no_final_answer": 44
+  }
+ },
+ "cfewshot": {
+  "n": 44,
+  "accuracy": 0.25,
+  "by_category": {
+   "calc": "2/10",
+   "convert": "7/8",
+   "date": "1/6",
+   "multi": "1/12",
+   "search": "0/8"
+  },
+  "expected_tools_used": 0.659,
+  "tasks_with_invalid_json": 0,
+  "avg_steps": 2.93,
+  "avg_seconds": 18.92,
+  "failures": {
+   "tool_error": 7,
+   "no_final_answer": 10,
+   "correct": 11,
+   "wrong_answer_despite_tools": 7,
+   "wrong_or_missing_tool": 9
+  }
  }
 }

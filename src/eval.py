@@ -24,8 +24,15 @@ def classify(task, res, ok):
     return "wrong_answer_despite_tools"
 
 def run(name, budget):
-    from policies import LLMPolicy, RulePolicy
-    pol = RulePolicy() if name == "rule" else LLMPolicy(few_shot=(name == "fewshot"))
+    if name == "rule":
+        from policies import RulePolicy
+        pol = RulePolicy()
+    elif name in ("constrained", "cfewshot"):
+        from constrained import ConstrainedPolicy
+        pol = ConstrainedPolicy(few_shot=(name == "cfewshot"))
+    else:
+        from policies import LLMPolicy
+        pol = LLMPolicy(few_shot=(name == "fewshot"))
     tasks = [json.loads(l) for l in open("data/tasks.jsonl", encoding="utf-8")]
     out = f"results/{name}.jsonl"; done = {json.loads(l)["id"] for l in open(out)} if os.path.exists(out) else set()
     reg, t0 = make_registry(), time.time()
@@ -42,7 +49,7 @@ def run(name, budget):
 
 def report():
     summary = {}
-    for name in ("rule", "zeroshot", "fewshot"):
+    for name in ("rule", "zeroshot", "fewshot", "constrained", "cfewshot"):
         p = f"results/{name}.jsonl"
         if not os.path.exists(p): continue
         rows = [json.loads(l) for l in open(p)]

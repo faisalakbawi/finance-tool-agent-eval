@@ -16,6 +16,26 @@ A 0.5B model is a weak agent. Zero-shot it passes **2 of 44** tasks. With three 
 
 Raw per-task traces: `results/*.jsonl`. Summary: `results/summary.json`.
 
+## Round 2: constrained JSON decoding
+
+The biggest zero-shot failure mode was format, so I built the standard LLM-tooling fix: `src/constrained.py`, a token-level state machine that masks the logits at every decoding step so the output is always a protocol-valid JSON object. The structure, tool names, argument keys and types are forced (including JSON number rules: ASCII digits, no leading zeros); the model still chooses the tool, the argument values and the answer text. Same model, same greedy decoding, same harness. The grammar itself is tested: 11 tests, including 60 random walks that must all produce parseable protocol JSON.
+
+| Policy | Accuracy | Tasks with a bad JSON turn | Avg steps | Avg s/task |
+|---|---|---|---|---|
+| Zero-shot, unconstrained | 2/44 | 44 | 3.84 | 14.1 |
+| Zero-shot, constrained | 0/44 | 0 | 5.00 | 20.5 |
+| Few-shot, unconstrained | 18/44 | 15 | 2.91 | 9.5 |
+| Few-shot, constrained | 11/44 | 0 | 2.93 | 18.9 |
+
+What happened, honestly:
+
+- **The guarantee works**: zero invalid turns under constraint, by construction and in the eval.
+- **It does not fix the policy.** Zero-shot, the model now produces perfect JSON every turn and never once chooses `{"final": ...}`: it calls a tool until the 5-step limit on all 44 tasks. The grammar controls how it speaks, not when it stops.
+- **Few-shot it made things worse (11/44 vs 18/44).** The traces show why. Unconstrained, when the model rambles, the output is invalid JSON, the harness answers "invalid format", and the fresh turn often succeeds: the format error was acting as a free retry signal (15 few-shot tasks had a bad turn and 18 still passed). Under constraint the same ramble is forced into a valid but wrong call - `expression: "15/100*2340.0000000000001}}Human: Please answer..."` (string capped at 120 chars), currency codes like `SARFX` and `EURUSD` - which runs, fails semantically (7 tool-error failures vs 0 unconstrained), and does not trigger the same recovery.
+- **Cost**: about 2x slower per task (per-token mask computation plus more steps burned at the loop limit).
+
+Takeaway: constrained decoding is the right tool when you need parseable output, and it stays in the repo as a policy. But on a 0.5B model the bottleneck is tool choice and stopping, not syntax - and removing the syntax errors also removed the harness's implicit retry signal.
+
 ## How it works
 
 ```
@@ -51,7 +71,7 @@ What actually goes wrong:
 
 - 44 tasks, one greedy run per policy, no confidence intervals. A few tasks either way would change the ranking of close numbers.
 - The few-shot examples are the same kind of task as some eval tasks (convert, percentage, search); I did not build a held-out prompt-tuning split.
-- One small model only. I did not test larger models, constrained JSON decoding, or fine-tuning, which would likely help the format failures.
+- One small model only. I did not test larger models or fine-tuning. Constrained JSON decoding is tested in round 2: it fixes the format failures completely and lowers task accuracy few-shot (11/44 vs 18/44); see the round-2 section.
 - Exchange rates are fixed demo values; do not use this for real conversions.
 - The model runs in bf16 on CPU with greedy decoding.
 
@@ -63,6 +83,8 @@ python src/make_tasks.py                   # rebuild tasks
 python src/eval.py rule                    # no model needed
 python src/eval.py zeroshot 100            # LLM; resumable, 100 s time budget per call, re-run until all 44 are done
 python src/eval.py fewshot 100
+python src/eval.py constrained 100        # round 2: grammar-constrained decoding
+python src/eval.py cfewshot 100
 python src/eval.py report
 python -m pytest tests
 ```
