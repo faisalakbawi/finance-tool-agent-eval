@@ -39,3 +39,10 @@ class RulePolicy:
             ns = re.findall(r"\d+", m[1]); return T("calculator", expression=f"({'+'.join(ns)})/{len(ns)}")
         if re.search(r"which year|what year|when |what date|where |peak|on what date", ql): return T("search", query=q)
         return json.dumps({"final": "I don't know"})
+
+class LoraPolicy(LLMPolicy):
+    """Same model, prompt (zero-shot, no examples) and greedy decoding as LLMPolicy, plus the LoRA adapter from src/train_lora.py."""
+    def __init__(self, adapter="lora/run1", **kw):
+        super().__init__(few_shot=False, **kw)
+        from peft import PeftModel
+        self.m = PeftModel.from_pretrained(self.m, adapter).eval()

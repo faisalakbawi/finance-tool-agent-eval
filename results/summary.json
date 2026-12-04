@@ -102,5 +102,25 @@
    "wrong_answer_despite_tools": 7,
    "wrong_or_missing_tool": 9
   }
+ },
+ "lora": {
+  "n": 44,
+  "accuracy": 0.659,
+  "by_category": {
+   "calc": "10/10",
+   "convert": "8/8",
+   "date": "6/6",
+   "multi": "0/12",
+   "search": "5/8"
+  },
+  "expected_tools_used": 0.727,
+  "tasks_with_invalid_json": 0,
+  "avg_steps": 1.98,
+  "avg_seconds": 4.64,
+  "failures": {
+   "correct": 29,
+   "wrong_answer_despite_tools": 3,
+   "wrong_or_missing_tool": 12
+  }
  }
 }

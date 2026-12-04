@@ -30,6 +30,9 @@ def run(name, budget):
     elif name in ("constrained", "cfewshot"):
         from constrained import ConstrainedPolicy
         pol = ConstrainedPolicy(few_shot=(name == "cfewshot"))
+    elif name == "lora":
+        from policies import LoraPolicy
+        pol = LoraPolicy()
     else:
         from policies import LLMPolicy
         pol = LLMPolicy(few_shot=(name == "fewshot"))
@@ -49,7 +52,7 @@ def run(name, budget):
 
 def report():
     summary = {}
-    for name in ("rule", "zeroshot", "fewshot", "constrained", "cfewshot"):
+    for name in ("rule", "zeroshot", "fewshot", "constrained", "cfewshot", "lora"):
         p = f"results/{name}.jsonl"
         if not os.path.exists(p): continue
         rows = [json.loads(l) for l in open(p)]

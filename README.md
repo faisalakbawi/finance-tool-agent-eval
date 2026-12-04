@@ -6,7 +6,7 @@ Built with AI assistance. Everything ran on a 2-core, 2 GB CPU machine with free
 
 ## Result in one paragraph
 
-A 0.5B model is a weak agent. Zero-shot it passes **2 of 44** tasks. With three worked examples in the prompt it passes **18 of 44 (41%)**, but only on the tool types that match the examples (currency conversion 8/8, calculator 5/10); it passes **0 of 12** multi-step tasks. A hand-written regex router reaches 21/44 (48%) without any model, and it also fails every multi-step task. These numbers are small-sample (44 tasks, one greedy run each), so treat them as a rough picture, not a benchmark.
+A 0.5B model is a weak agent out of the box (round 3 adds a LoRA fine-tune that reaches 29/44 zero-shot, still 0/12 on multi-step). Zero-shot it passes **2 of 44** tasks. With three worked examples in the prompt it passes **18 of 44 (41%)**, but only on the tool types that match the examples (currency conversion 8/8, calculator 5/10); it passes **0 of 12** multi-step tasks. A hand-written regex router reaches 21/44 (48%) without any model, and it also fails every multi-step task. These numbers are small-sample (44 tasks, one greedy run each), so treat them as a rough picture, not a benchmark.
 
 | Policy | Accuracy | calc | convert | date | search | multi-step | Used the expected tools | Tasks with a bad JSON turn | Avg s/task |
 |---|---|---|---|---|---|---|---|---|---|
@@ -35,6 +35,30 @@ What happened, honestly:
 - **Cost**: about 2x slower per task (per-token mask computation plus more steps burned at the loop limit).
 
 Takeaway: constrained decoding is the right tool when you need parseable output, and it stays in the repo as a policy. But on a 0.5B model the bottleneck is tool choice and stopping, not syntax - and removing the syntax errors also removed the harness's implicit retry signal.
+
+## Round 3: LoRA fine-tune on the tool-call protocol
+
+Round 1 and 2 changed the prompt and the decoder. Round 3 changes the weights: a LoRA adapter on the same Qwen2.5-0.5B-Instruct, trained for the JSON tool-call protocol, then evaluated zero-shot (no examples in the prompt, plain greedy decoding) on the same 44 tasks.
+
+**Training data** (`src/gen_train.py`, deterministic): 370 single-turn examples, each an agent turn (system prompt + question, or question + tool call + observation) with the target JSON as the answer. Categories: calculator (percent, products, powers, roots, averages, growth), currency conversion, date arithmetic, and search. Observations come from the real tools. Multi-step tasks are **not** in the training data, so the multi-step column measures generalisation. Search training uses passages whose titles are not used by any eval search task, and labels there are the first year after a word like "established" or "formed" (checked by regex against the passage, not by hand). Questions that appear in the eval set are excluded by exact text.
+
+**Training** (`src/train_lora.py`): r=16, alpha=32, dropout 0.05, all attention and MLP projections (8.8M trainable parameters, 1.75%), lr 2e-4 with warmup and linear decay, 1 epoch (370 examples), batch 1 with gradient accumulation 4, loss on the answer tokens only. CPU, 2 cores, bf16 base with fp32 adapter, gradient checkpointing; about 45 minutes of wall time in resumable chunks (the 2 GB machine killed several chunks). Loss fell below 0.05 within about 40 examples.
+
+| Policy | Accuracy | calc | convert | date | search | multi-step | Used the expected tools | Tasks with a bad JSON turn | Avg s/task |
+|---|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-0.5B zero-shot | 2/44 = 0.045 | 1/10 | 1/8 | 0/6 | 0/8 | 0/12 | 0.34 | 44 | 14.1 |
+| Qwen2.5-0.5B few-shot (3 examples) | 18/44 = 0.409 | 5/10 | 8/8 | 3/6 | 2/8 | 0/12 | 0.59 | 15 | 9.5 |
+| **Qwen2.5-0.5B + LoRA, zero-shot** | **29/44 = 0.659** | 10/10 | 8/8 | 6/6 | 5/8 | 0/12 | 0.727 | 0 | 4.64 |
+
+**What it shows.** The fine-tune fixes the format problem (0 bad JSON turns, versus 44 tasks with one at zero-shot) and the single-tool tasks (calc, convert, date all perfect), and beats the few-shot prompt by 11 tasks without any examples in the prompt. It beats the regex router overall (29 vs 21), which was written by looking at the task phrasings.
+
+**What it does not show.**
+- The single-tool numbers are partly template memorisation. The training questions use the same phrasings as the eval questions with different numbers, dates and currencies. This is an in-distribution test; I did not build a held-out phrasing split, so do not read 10/10 as general tool-use skill.
+- **Multi-step stays at 0/12.** The model learned "one tool call, then answer": on every multi-step task it makes one call and then final-answers with that observation (for example `Convert 250 USD to EUR, then add 20 EUR` returns "230 EUR", the conversion result, and never calls the calculator). Held-out multi-step behaviour did not appear from single-step training.
+- **Search 5/8 with label bias.** All three failures are answers to "which date" or "where" questions that return a bare year (Bahrain: "2006" instead of "6 September 2006"; Saylor birthplace: "1965"; UAE currency board: "2007"). The training labels were years only, so the model learned that search questions get a year. That is my data design, not a model limit.
+- 44 tasks, one greedy run, no confidence intervals. One training run, one seed, no hyperparameter search.
+
+Reproduce: `python src/gen_train.py && python src/train_lora.py lora/run1 1 && python src/eval.py lora && python src/eval.py report` (needs `peft`). The adapter weights (35 MB) are not committed; `results/lora.jsonl` has the per-task traces.
 
 ## How it works
 
@@ -71,7 +95,7 @@ What actually goes wrong:
 
 - 44 tasks, one greedy run per policy, no confidence intervals. A few tasks either way would change the ranking of close numbers.
 - The few-shot examples are the same kind of task as some eval tasks (convert, percentage, search); I did not build a held-out prompt-tuning split.
-- One small model only. I did not test larger models or fine-tuning. Constrained JSON decoding is tested in round 2: it fixes the format failures completely and lowers task accuracy few-shot (11/44 vs 18/44); see the round-2 section.
+- One small model only. I did not test larger models. Fine-tuning is tested in round 3 (LoRA, single-tool data only). Constrained JSON decoding is tested in round 2: it fixes the format failures completely and lowers task accuracy few-shot (11/44 vs 18/44); see the round-2 section.
 - Exchange rates are fixed demo values; do not use this for real conversions.
 - The model runs in bf16 on CPU with greedy decoding.
 
