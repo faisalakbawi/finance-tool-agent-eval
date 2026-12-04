@@ -5,6 +5,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from agent import run_agent
 from tools import make_registry
 
+TASKS = os.environ.get("TASKS", "data/tasks.jsonl"); PREFIX = os.environ.get("PREFIX", "")   # e.g. TASKS=data/heldout.jsonl PREFIX=heldout_
+
 def num_ok(final, gold):
     ns = [float(x) for x in re.findall(r"-?\d[\d,]*\.?\d*", (final or "").replace(",", "")) if x not in ("-",)]
     return any(abs(n - gold) <= max(0.01, abs(gold) * 0.005) for n in ns[-1:] ) if ns else False
@@ -30,14 +32,14 @@ def run(name, budget):
     elif name in ("constrained", "cfewshot"):
         from constrained import ConstrainedPolicy
         pol = ConstrainedPolicy(few_shot=(name == "cfewshot"))
-    elif name == "lora":
+    elif name in ("lora", "lora2"):
         from policies import LoraPolicy
-        pol = LoraPolicy()
+        pol = LoraPolicy(adapter="lora/run1" if name == "lora" else "lora/run2")
     else:
         from policies import LLMPolicy
         pol = LLMPolicy(few_shot=(name == "fewshot"))
-    tasks = [json.loads(l) for l in open("data/tasks.jsonl", encoding="utf-8")]
-    out = f"results/{name}.jsonl"; done = {json.loads(l)["id"] for l in open(out)} if os.path.exists(out) else set()
+    tasks = [json.loads(l) for l in open(TASKS, encoding="utf-8")]
+    out = f"results/{PREFIX}{name}.jsonl"; done = {json.loads(l)["id"] for l in open(out)} if os.path.exists(out) else set()
     reg, t0 = make_registry(), time.time()
     for t in tasks:
         if t["id"] in done: continue
@@ -52,8 +54,8 @@ def run(name, budget):
 
 def report():
     summary = {}
-    for name in ("rule", "zeroshot", "fewshot", "constrained", "cfewshot", "lora"):
-        p = f"results/{name}.jsonl"
+    for name in ("rule", "zeroshot", "fewshot", "constrained", "cfewshot", "lora", "lora2"):
+        p = f"results/{PREFIX}{name}.jsonl"
         if not os.path.exists(p): continue
         rows = [json.loads(l) for l in open(p)]
         n = len(rows)
@@ -66,7 +68,7 @@ def report():
                          "tasks_with_invalid_json": sum(r["invalid_json"] > 0 for r in rows),
                          "avg_steps": round(sum(r["steps"] for r in rows) / n, 2), "avg_seconds": round(sum(r["seconds"] for r in rows) / n, 2),
                          "failures": dict(collections.Counter(r["failure"] for r in rows))}
-    json.dump(summary, open("results/summary.json", "w"), indent=1); print(json.dumps(summary, indent=1))
+    json.dump(summary, open(f"results/{PREFIX}summary.json", "w"), indent=1); print(json.dumps(summary, indent=1))
 
 if __name__ == "__main__":
     report() if sys.argv[1] == "report" else run(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 1e9)

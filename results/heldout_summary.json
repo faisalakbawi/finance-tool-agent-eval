@@ -1,0 +1,44 @@
+{
+ "lora": {
+  "n": 38,
+  "accuracy": 0.605,
+  "by_category": {
+   "calc": "8/8",
+   "convert": "6/6",
+   "date": "5/6",
+   "multi_seen": "0/6",
+   "multi_unseen": "0/8",
+   "search": "4/4"
+  },
+  "expected_tools_used": 0.605,
+  "tasks_with_invalid_json": 0,
+  "avg_steps": 2.0,
+  "avg_seconds": 4.93,
+  "failures": {
+   "correct": 23,
+   "wrong_or_missing_tool": 15
+  }
+ },
+ "lora2": {
+  "n": 38,
+  "accuracy": 0.658,
+  "by_category": {
+   "calc": "8/8",
+   "convert": "6/6",
+   "date": "3/6",
+   "multi_seen": "4/6",
+   "multi_unseen": "0/8",
+   "search": "4/4"
+  },
+  "expected_tools_used": 0.763,
+  "tasks_with_invalid_json": 0,
+  "avg_steps": 2.24,
+  "avg_seconds": 5.5,
+  "failures": {
+   "correct": 25,
+   "wrong_answer_despite_tools": 3,
+   "tool_error": 2,
+   "wrong_or_missing_tool": 8
+  }
+ }
+}

@@ -11,11 +11,11 @@ OUT = sys.argv[1]; EPOCHS = int(sys.argv[2]) if len(sys.argv) > 2 else 2
 ACCUM, LR, MODEL = 4, 2e-4, "Qwen/Qwen2.5-0.5B-Instruct"
 budget, t0 = float(os.environ.get("EMBED_BUDGET", 1e9)), time.time()
 tok = AutoTokenizer.from_pretrained(MODEL)
-rows = [json.loads(l) for l in open("data/train.jsonl", encoding="utf-8")]
+rows = [json.loads(l) for l in open(os.environ.get("DATA", "data/train.jsonl"), encoding="utf-8")]
 order = []
 for e in range(EPOCHS):
     idx = list(range(len(rows))); random.Random(100 + e).shuffle(idx); order += idx
-total = len(order)
+total = min(len(order), int(os.environ.get('MAXSTEPS', 10**9)))
 def encode(r):
     p = tok.apply_chat_template(r["messages"], add_generation_prompt=True, tokenize=False)
     pi = tok(p, add_special_tokens=False)["input_ids"]
@@ -49,10 +49,14 @@ for s in range(start, total):
         pos = (lab[0, 1:] != -100).nonzero().squeeze(-1)        # whole prompt do not fit in 2 GB
         logits = head(h[:-1][pos]).float()
         loss = torch.nn.functional.cross_entropy(logits, lab[0, 1:][pos])
+    if not torch.isfinite(loss):   # round-4 run hit a NaN loss once: skip that example instead of poisoning the adapter
+        print("non-finite loss, skipping example", s, flush=True); continue
     (loss / ACCUM).backward(); run_loss.append(loss.item())
     if (s + 1) % ACCUM == 0:
         for g in opt.param_groups: g["lr"] = LR * min(1.0, (s + 1) / 16) * max(0.05, 1 - s / total)
-        torch.nn.utils.clip_grad_norm_(params, 1.0); opt.step(); opt.zero_grad()
+        gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
+        if not torch.isfinite(gn): opt.zero_grad(); print("non-finite grad, step skipped", flush=True); continue
+        opt.step(); opt.zero_grad()
         print(f"step {s+1}/{total} loss {sum(run_loss[-ACCUM:])/ACCUM:.3f} len {ids.shape[1]} t={time.time()-t0:.0f}s", flush=True)
         if (s + 1) % (ACCUM * 2) == 0: save(s + 1)
     if time.time() - t0 > budget and (s + 1) % ACCUM == 0:

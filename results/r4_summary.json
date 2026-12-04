@@ -1,0 +1,23 @@
+{
+ "lora2": {
+  "n": 44,
+  "accuracy": 0.636,
+  "by_category": {
+   "calc": "10/10",
+   "convert": "8/8",
+   "date": "4/6",
+   "multi": "1/12",
+   "search": "5/8"
+  },
+  "expected_tools_used": 0.864,
+  "tasks_with_invalid_json": 2,
+  "avg_steps": 2.32,
+  "avg_seconds": 6.07,
+  "failures": {
+   "correct": 28,
+   "wrong_answer_despite_tools": 9,
+   "wrong_or_missing_tool": 6,
+   "tool_error": 1
+  }
+ }
+}

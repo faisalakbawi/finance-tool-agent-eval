@@ -60,6 +60,34 @@ Round 1 and 2 changed the prompt and the decoder. Round 3 changes the weights: a
 
 Reproduce: `python src/gen_train.py && python src/train_lora.py lora/run1 1 && python src/eval.py lora && python src/eval.py report` (needs `peft`). The adapter weights (35 MB) are not committed; `results/lora.jsonl` has the per-task traces.
 
+## Round 4: held-out phrasings and multi-step training data
+
+Round 3 left two questions open: are the single-tool scores just template memorisation, and can multi-step behaviour be trained at all? Round 4 tests both.
+
+- `data/heldout.jsonl`: 38 new tasks with phrasings that are not in the round-3 training data (calc 8, convert 6, date 6, search 4, multi_seen 6, multi_unseen 8). **I wrote these phrasings myself (with AI assistance), so they are not independent of the training templates' author.** Gold answers are computed with the tools.
+- `data/train2.jsonl` (576 turn rows): the round-3 data plus more single-tool phrasings plus multi-step trajectories of three types: search a year then subtract from 2026 (A), convert then multiply (B), date difference then weeks (D).
+- `multi_seen` tasks use A, B or D structures with new wording. `multi_unseen` tasks use structures that are absent from training: add days then weekday, convert then subtract, two searches then a difference.
+- Adapter `run2`: same LoRA config as round 3 (r=16, alpha 32, lr 2e-4), trained on 384 of the 576 rows (a random subset, 1 pass, because of CPU time). Training hit a non-finite loss once, so `train_lora.py` now skips non-finite examples and steps.
+
+| Held-out (n=38) | round-3 adapter | round-4 adapter |
+|---|---|---|
+| calc | 8/8 | 8/8 |
+| convert | 6/6 | 6/6 |
+| date | 5/6 | 3/6 |
+| search | 4/4 | 4/4 |
+| multi_seen | 0/6 | 4/6 |
+| multi_unseen | 0/8 | 0/8 |
+| total | 23/38 | 25/38 |
+
+Regression on the original 44 tasks with the round-4 adapter: 28/44 (round 3: 29/44). calc 10/10, convert 8/8, date 4/6 (was 6/6), search 5/8, multi 1/12 (was 0/12).
+
+What this shows:
+- Single-tool calc, convert and search scores hold up on new phrasings, so they are not only memorised templates, at least for phrasings close to mine.
+- Multi-step training works for structures that were in the training data (0/6 to 4/6) and does not transfer to new structures (0/8 both times). Two of the eight unseen tasks did call the right tools but still got the answer wrong.
+- It cost something: date tasks got worse (the model now sometimes sends date strings to the calculator or passes a number where a date is expected, for example -1927 days instead of 99). The net held-out gain is two tasks.
+
+Caveats: n=38, one seed, one training run, greedy decoding, held-out phrasings written by me, and a partial epoch. Differences of one or two tasks are within noise. Commands: `TASKS=data/heldout.jsonl PREFIX=heldout_ python src/eval.py lora2` and `DATA=data/train2.jsonl MAXSTEPS=384 python src/train_lora.py lora/run2 1`. Adapter weights are not committed.
+
 ## How it works
 
 ```

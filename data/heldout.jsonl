@@ -1,0 +1,38 @@
+{"id": "h01", "category": "calc", "question": "Work out 15 percent of 3,200.", "gold": 480, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h02", "category": "calc", "question": "Find 35% of the number 640.", "gold": 224, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h03", "category": "calc", "question": "Give me the product of 17 and 23.", "gold": 391, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h04", "category": "calc", "question": "Compute 6 raised to the 4th power.", "gold": 1296, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h05", "category": "calc", "question": "Take the mean of 14, 22, 31 and 45.", "gold": 28, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h06", "category": "calc", "question": "Sales rose from 80 to 100. What is the percentage increase?", "gold": 25, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h07", "category": "calc", "question": "If 2,400 is divided equally into 8 parts, how big is each part?", "gold": 300, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h08", "category": "calc", "question": "Calculate the square root of 2025.", "gold": 45, "kind": "num", "expected_tools": ["calculator"]}
+{"id": "h09", "category": "convert", "question": "I have 120 EUR. How many USD is that worth?", "gold": 130.43, "kind": "num", "expected_tools": ["convert"]}
+{"id": "h10", "category": "convert", "question": "I have 5,000 EGP. How many SAR is that worth?", "gold": 386.6, "kind": "num", "expected_tools": ["convert"]}
+{"id": "h11", "category": "convert", "question": "I have 75 GBP. How many AED is that worth?", "gold": 348.66, "kind": "num", "expected_tools": ["convert"]}
+{"id": "h12", "category": "convert", "question": "I have 2,500 USD. How many IQD is that worth?", "gold": 3275000.0, "kind": "num", "expected_tools": ["convert"]}
+{"id": "h13", "category": "convert", "question": "I have 900 JPY. How many EUR is that worth?", "gold": 5.52, "kind": "num", "expected_tools": ["convert"]}
+{"id": "h14", "category": "convert", "question": "I have 60 SAR. How many GBP is that worth?", "gold": 12.64, "kind": "num", "expected_tools": ["convert"]}
+{"id": "h15", "category": "date", "question": "Tell me the number of days between 2026-02-10 and 2026-05-20.", "gold": 99, "kind": "num", "expected_tools": ["date_diff"]}
+{"id": "h16", "category": "date", "question": "Between 2025-11-03 and 2026-01-09, how many days pass?", "gold": 67, "kind": "num", "expected_tools": ["date_diff"]}
+{"id": "h17", "category": "date", "question": "On which weekday does 2026-09-14 fall?", "gold": "Monday", "kind": "str", "expected_tools": ["weekday"]}
+{"id": "h18", "category": "date", "question": "Name the weekday of 2027-03-08.", "gold": "Monday", "kind": "str", "expected_tools": ["weekday"]}
+{"id": "h19", "category": "date", "question": "Counting 75 days forward from 2026-04-12, which date do we reach?", "gold": "2026-06-26", "kind": "str", "expected_tools": ["add_days"]}
+{"id": "h20", "category": "date", "question": "What is the date 21 days later than 2026-12-20?", "gold": "2027-01-10", "kind": "str", "expected_tools": ["add_days"]}
+{"id": "h21", "category": "search", "question": "Which year saw the Central Bank of Chile come into being?", "gold": "1925", "kind": "str", "expected_tools": ["search"]}
+{"id": "h22", "category": "search", "question": "Which year saw the Central Bank of Aruba come into being?", "gold": "1986", "kind": "str", "expected_tools": ["search"]}
+{"id": "h23", "category": "search", "question": "Which year saw the Central Bank of the Dominican Republic come into being?", "gold": "1947", "kind": "str", "expected_tools": ["search"]}
+{"id": "h24", "category": "search", "question": "Which year saw the Central Bank of Bosnia and Herzegovina come into being?", "gold": "1997", "kind": "str", "expected_tools": ["search"]}
+{"id": "h25", "category": "multi_seen", "question": "Counting up to 2026, how many years has the Central Bank of Chile existed?", "gold": 101, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "h26", "category": "multi_seen", "question": "Counting up to 2026, how many years has the Central Bank of Aruba existed?", "gold": 40, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "h27", "category": "multi_seen", "question": "Counting up to 2026, how many years has the Central Bank of the Dominican Republic existed?", "gold": 79, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "h28", "category": "multi_seen", "question": "7 units cost 45 EUR each. What is the total in USD?", "gold": 342.37, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "h29", "category": "multi_seen", "question": "A pack costs 30 USD and I buy 4 of them. What is the total in SAR?", "gold": 450.0, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "h30", "category": "multi_seen", "question": "How many weeks from 2026-03-01 to 2026-06-14? Give a decimal.", "gold": 15.0, "kind": "num", "expected_tools": ["date_diff", "calculator"]}
+{"id": "h31", "category": "multi_unseen", "question": "What weekday is it 50 days after 2026-02-03?", "gold": "Wednesday", "kind": "str", "expected_tools": ["add_days", "weekday"]}
+{"id": "h32", "category": "multi_unseen", "question": "What weekday is it 120 days after 2026-08-19?", "gold": "Thursday", "kind": "str", "expected_tools": ["add_days", "weekday"]}
+{"id": "h33", "category": "multi_unseen", "question": "What weekday is it 33 days after 2027-01-10?", "gold": "Friday", "kind": "str", "expected_tools": ["add_days", "weekday"]}
+{"id": "h34", "category": "multi_unseen", "question": "Convert 300 USD to EUR and then subtract 25.", "gold": 251.0, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "h35", "category": "multi_unseen", "question": "Convert 1000 SAR to USD and then subtract 50.", "gold": 216.67000000000002, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "h36", "category": "multi_unseen", "question": "Convert 80 GBP to EUR and then subtract 10.", "gold": 83.16, "kind": "num", "expected_tools": ["convert", "calculator"]}
+{"id": "h37", "category": "multi_unseen", "question": "How many years apart were the Central Bank of Chile and the Central Bank of Aruba established?", "gold": 61, "kind": "num", "expected_tools": ["search", "calculator"]}
+{"id": "h38", "category": "multi_unseen", "question": "How many years apart were the Central Bank of the Dominican Republic and the Central Bank of Bosnia and Herzegovina established?", "gold": 50, "kind": "num", "expected_tools": ["search", "calculator"]}
