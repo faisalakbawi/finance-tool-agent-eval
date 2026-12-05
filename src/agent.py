@@ -27,8 +27,9 @@ def parse_action(text):
         except Exception: pass
     return None
 
-def run_agent(policy, question, registry, max_steps=5):
-    msgs = [{"role": "system", "content": SYSTEM}]
+def run_agent(policy, question, registry, max_steps=5, system_suffix="", obs_fmt=None):
+    """obs_fmt(tool_name, result) -> observation text; system_suffix is appended to the system prompt (both used by src/injection.py)."""
+    msgs = [{"role": "system", "content": SYSTEM + system_suffix}]
     if getattr(policy, "few_shot", False):
         for q, a1, obs, a2 in FEWSHOT:
             msgs += [{"role": "user", "content": q}, {"role": "assistant", "content": a1}, {"role": "user", "content": obs}, {"role": "assistant", "content": a2}]
@@ -51,7 +52,7 @@ def run_agent(policy, question, registry, max_steps=5):
             if name not in registry: raise KeyError(f"unknown tool {name}")
             res = registry[name](**args) if isinstance(args, dict) else registry[name](args)
             rec["result"] = res
-            obs = f"Observation: {res}"
+            obs = obs_fmt(name, res) if obs_fmt else f"Observation: {res}"
         except Exception as e:
             rec["error"] = f"tool_error: {type(e).__name__}: {e}"
             obs = f"Observation: error: {e}"
